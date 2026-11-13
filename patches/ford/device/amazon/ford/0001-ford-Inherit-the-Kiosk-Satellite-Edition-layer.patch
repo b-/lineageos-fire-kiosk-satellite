@@ -1,0 +1,25 @@
+ford: Inherit the Kiosk Satellite Edition layer
+
+diff --git a/lineage_ford.mk b/lineage_ford.mk
+index 3940a9c..203473c 100644
+--- a/lineage_ford.mk
++++ b/lineage_ford.mk
+@@ -4,6 +4,18 @@ $(call inherit-product, device/amazon/mt8127-common/cm.mk)
+ # Inherit device configuration
+ $(call inherit-product, device/amazon/ford/full_ford.mk)
+ 
++# Kiosk Satellite Edition: the layer every Echo shares, the Echo Shows layer
++# and the ford additions. The echo canceller loads into Amazons MT8163 audio
++# HAL, which ford does not have.
++ECHO_SHOW_AMZNAEC := false
++$(call inherit-product, vendor/kiosk-satellite/config/common.mk)
++$(call inherit-product, vendor/kiosk-satellite/config/show.mk)
++$(call inherit-product, device/kiosk-satellite/ford/device.mk)
++
++# (KS) shows in Home Assistant and on the router that the tablet runs this
++# image. full_ford.mk sets the plain name first.
++PRODUCT_MODEL := Fire 7 2015 (KS)
++
+ PRODUCT_CHARACTERISTICS := tablet
+ 
+ TARGET_SCREEN_WIDTH := 600
