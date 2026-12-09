@@ -24,3 +24,9 @@
 
 ## Upstream sync
 `.github/workflows/pull-upstream.yml` + `.github/scripts/pull.sh` replace the wei/pull app and read their rules from `.github/pull.yml`. Needs Settings → Actions → General → **Allow GitHub Actions to create and approve pull requests**.
+
+## Komodo gotchas
+- On VM 140, create `/etc/komodo/repos/lineage-ford-build` and `/etc/komodo/repos/lineage-ford-deploy` once. Komodo 2.3.3's PullRepo fails on a repo that hasn't been cloned.
+- **Never run CloneRepo on `lineage-ford-deploy`.** In 2.3.3, clone also runs `on_pull`, so it would flash the tablet.
+- The Action's script is embedded in `resources.toml`. Edit both files together, or a sync will revert the script.
+- The webhook uses the global `KOMODO_WEBHOOK_SECRET`, from `/opt/komodo/compose.env` on VM 126.
