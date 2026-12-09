@@ -1,0 +1,32 @@
+# Stand-in for the wei/pull app: applies the rules in .github/pull.yml.
+# Runs from the default branch (komodo-deploy) on a schedule or by hand.
+name: Pull upstream
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [komodo-deploy]
+    paths: [.github/pull.yml, .github/workflows/pull-upstream.yml, .github/scripts/pull.sh]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: pull-upstream
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply .github/pull.yml
+        run: bash .github/scripts/pull.sh .github/pull.yml
