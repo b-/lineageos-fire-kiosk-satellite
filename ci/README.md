@@ -23,4 +23,4 @@
 - VM 140 has about 48 GB of free disk. ccache and old zips will grow.
 
 ## Upstream sync
-`.github/workflows/sync-upstream.yml` takes over from the wei/pull app. Every 6h, and on demand, it hard-resets `main` to `jxlarrea:main`. Then it opens a PR from `main` into `komodo-deploy`, assigned to b-, and adds the `merge-conflict` label if the two branches conflict. `.github/pull.yml` stays as the record of those rules. To turn this on, tick Settings → Actions → General → **Allow GitHub Actions to create and approve pull requests**.
+`.github/workflows/pull-upstream.yml` + `.github/scripts/pull.sh` replace the wei/pull app and read their rules from `.github/pull.yml`. Needs Settings → Actions → General → **Allow GitHub Actions to create and approve pull requests**.
