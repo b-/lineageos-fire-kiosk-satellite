@@ -1,0 +1,47 @@
+# Komodo resource sync for LineageOS (ford) local CI. DRAFT.
+# Import with a Resource Sync (or paste each block into the UI's TOML editor).
+#
+# Flow: push to fork branch `komodo-deploy` ──webhook──▶ Action `lineage-ford`
+#         ├─ PullRepo lineage-ford-build   → on_pull starts the docker build on VM 140 (returns fast)
+#         ├─ polls InspectDockerContainer until the build container exits
+#         └─ PullRepo lineage-ford-deploy  → on_pull flashes the tablet via TWRP OpenRecoveryScript
+#
+# The two Repos are only "command runners": Komodo clones the fork's small git repo
+# (not the 150 GB tree) to its own folder on build-vm and runs the hook from there.
+
+[[repo]]
+name = "lineage-ford-build"
+description = "Starts a LineageOS 18.1 ford build on VM 140 (detached docker)"
+tags = ["lineage"]
+[repo.config]
+server = "build-vm"
+git_provider = "github.com"
+repo = "b-/lineageos-fire-kiosk-satellite"
+branch = "komodo-deploy"
+on_pull.path = "."
+on_pull.command = "bash ci/vm/ci-build.sh"
+
+[[repo]]
+name = "lineage-ford-deploy"
+description = "Flashes the newest ford zip to the Fire 7 via TWRP"
+tags = ["lineage"]
+[repo.config]
+server = "build-vm"
+git_provider = "github.com"
+repo = "b-/lineageos-fire-kiosk-satellite"
+branch = "komodo-deploy"
+on_pull.path = "."
+on_pull.command = "bash ci/vm/ci-deploy.sh"
+
+[[action]]
+name = "lineage-ford"
+description = "Build LineageOS ford on VM 140, then flash the tablet"
+tags = ["lineage"]
+[action.config]
+webhook_enabled = true               # GitHub → https://komodo.shark-perch.ts.net/listener/github/action/lineage-ford/komodo-deploy
+failure_alert = true
+arguments_format = "key_value"
+arguments = """
+DEPLOY=true
+"""
+# file_contents: paste ci/komodo/lineage-ford.action.ts into the Action editor (or a toml """ string here)
