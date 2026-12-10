@@ -27,6 +27,7 @@
 
 ## Komodo gotchas
 - On VM 140, create `/etc/komodo/repos/lineage-ford-build` and `/etc/komodo/repos/lineage-ford-deploy` once. Komodo 2.3.3's PullRepo fails on a repo that hasn't been cloned.
+- TWRP deploy notes: on this build `/sdcard` is a tmpfs in Android, so the zip goes to `/data/media/0/lineage-ci`. The ORS script must end with `reboot`. Only the newest `ci-*` TWRP backup is kept.
 - **Never run CloneRepo on `lineage-ford-deploy`.** In 2.3.3, clone also runs `on_pull`, so it would flash the tablet.
 - The Action's script is embedded in `resources.toml`. Edit both files together, or a sync will revert the script.
 - The webhook uses the global `KOMODO_WEBHOOK_SECRET`, from `/opt/komodo/compose.env` on VM 126.
