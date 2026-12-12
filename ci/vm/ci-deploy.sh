@@ -15,9 +15,21 @@ BACKUP="${LINEAGE_TWRP_BACKUP:-true}"     # boot+system backup (data skipped: sm
 REMOTE_DIR="/data/media/0/lineage-ci"
 BACKUP_GLOB="/data/media/0/TWRP/BACKUPS/*/ci-*"   # only CI-made backups; keep the newest
 BOOT_TIMEOUT_S=900
+# Optional machine-local steps run after the tablet is up (not part of this repo).
+HOOK_DIR="${LINEAGE_POST_DEPLOY_DIR:-/home/ubuntu/.config/lineage-ci/post-deploy.d}"
 
 adb_() { adb -s "${TABLET}" "${@}"; }
 sh_()  { adb_ shell "${@}" | tr -d '\r'; }
+
+run_hooks() {
+  [[ -d "${HOOK_DIR}" ]] || return 0
+  local h
+  for h in "${HOOK_DIR}"/*; do
+    [[ -f "${h}" && -x "${h}" ]] || continue
+    echo "🪝 $(basename "${h}")"
+    LINEAGE_TABLET="${TABLET}" "${h}" || { echo "❌ hook $(basename "${h}") failed"; return 1; }
+  done
+}
 
 # The dated zips in out/ are often hard links to the same newest build, so pick
 # the newest *name* (dates sort lexically), not the newest mtime.
@@ -36,7 +48,7 @@ adb connect "${TABLET}" >/dev/null
 old_ts="$(sh_ getprop ro.build.date.utc)"
 echo "📱 currently $(sh_ getprop ro.lineage.version) (ts ${old_ts})"
 if [[ -n "${want_ts}" && "${want_ts}" == "${old_ts}" ]]; then
-  echo "✅ tablet already runs this build; nothing to flash"; exit 0
+  echo "✅ tablet already runs this build; nothing to flash"; run_hooks; exit 0
 fi
 
 # Make room: drop old CI backups and leftover zips (each backup is ~900 MB).
@@ -81,6 +93,7 @@ while (( $(date +%s) < deadline )); do
       exit 1
     fi
     echo "✅ flashed and booted the new build"
+    run_hooks
     exit 0
   fi
   sleep 15
